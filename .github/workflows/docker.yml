@@ -2,11 +2,11 @@ name: Build and Push Docker Image
 
 on:
   push:
-    branches: [ "main" ]
+    branches:
+      - main
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     steps:
@@ -20,7 +20,17 @@ jobs:
           password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Build Docker Image
-        run: docker build -t rajivjordan/rajiv-web .
+        run: docker build -t ${{ secrets.DOCKER_USERNAME }}/rajiv-web:latest .
 
       - name: Push Docker Image
-        run: docker push rajivjordan/rajiv-web
+        run: docker push ${{ secrets.DOCKER_USERNAME }}/rajiv-web:latest
+
+      - name: Deploy to Azure VM
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            cd ~/deploy
+            ./deploy.sh
